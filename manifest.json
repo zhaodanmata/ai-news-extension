@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "AI Daily Briefing",
+  "version": "1.0.0",
+  "description": "Your daily AI news digest — automatically curated and summarized by Claude",
+  "permissions": ["storage", "alarms"],
+  "host_permissions": [
+    "https://techcrunch.com/*",
+    "https://venturebeat.com/*",
+    "https://www.theverge.com/*",
+    "https://www.wired.com/*",
+    "https://feeds.arstechnica.com/*",
+    "https://thenextweb.com/*",
+    "https://api.anthropic.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "AI Daily Briefing",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "options_page": "settings.html",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Daily Briefing — Settings</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: #090a0f;
+      color: #dde1ed;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 48px 24px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { width: 100%; max-width: 540px; }
+
+    .back-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; color: #5a6372; text-decoration: none;
+      margin-bottom: 28px; transition: color 0.15s;
+    }
+    .back-link:hover { color: #7c8699; }
+
+    .card {
+      background: #111318;
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 14px;
+      padding: 28px;
+      margin-bottom: 16px;
+    }
+
+    h1 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+    .subtitle { font-size: 13px; color: #7c8699; margin-bottom: 24px; }
+
+    .field { margin-bottom: 20px; }
+    .field:last-child { margin-bottom: 0; }
+
+    label {
+      display: block; font-size: 12px; font-weight: 600;
+      color: #7c8699; letter-spacing: 0.04em; text-transform: uppercase;
+      margin-bottom: 7px;
+    }
+
+    input[type="password"], input[type="text"], select {
+      width: 100%; padding: 10px 14px;
+      background: #090a0f;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      color: #dde1ed; font-size: 14px;
+      font-family: inherit;
+      transition: border-color 0.15s;
+      -webkit-appearance: none;
+    }
+    input:focus, select:focus {
+      outline: none; border-color: rgba(124,58,237,0.6);
+    }
+    input[type="password"] { font-family: monospace; letter-spacing: 0.05em; }
+
+    .hint {
+      font-size: 11px; color: #4a5263; margin-top: 6px; line-height: 1.5;
+    }
+    .hint a { color: #4d94ff; text-decoration: none; }
+    .hint a:hover { text-decoration: underline; }
+
+    .btn-row {
+      display: flex; gap: 10px; align-items: center; margin-top: 24px;
+    }
+
+    .btn-save {
+      padding: 10px 22px; border-radius: 8px;
+      font-size: 13px; font-weight: 600;
+      background: linear-gradient(135deg, #7c3aed, #4d94ff);
+      color: #fff; border: none; cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn-save:hover { opacity: 0.88; }
+
+    .btn-refresh {
+      padding: 10px 18px; border-radius: 8px;
+      font-size: 13px; font-weight: 500;
+      background: transparent; color: #7c8699;
+      border: 1px solid rgba(255,255,255,0.1); cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+    .btn-refresh:hover { background: #181a22; color: #dde1ed; }
+
+    .status-msg {
+      font-size: 12px; padding: 8px 14px;
+      border-radius: 6px; margin-top: 12px;
+      display: none;
+    }
+    .status-msg.success { background: rgba(0,212,139,0.12); color: #00d48b; display: block; }
+    .status-msg.error   { background: rgba(255,95,95,0.12);  color: #ff5f5f; display: block; }
+
+    .section-title {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: #4a5263; margin-bottom: 14px;
+    }
+
+    .current-status {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px; color: #7c8699; margin-bottom: 16px;
+    }
+    .status-dot {
+      width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+    }
+    .status-dot.ready    { background: #00d48b; box-shadow: 0 0 6px #00d48b88; }
+    .status-dot.fetching { background: #4d94ff; animation: pulse-dot 1.2s infinite; }
+    .status-dot.error    { background: #ff5f5f; }
+    .status-dot.none     { background: #4a5263; }
+
+    @keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    select option { background: #111318; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <a class="back-link" href="#" id="back-link">
+    ← Back to briefing
+  </a>
+
+  <!-- API Key Card -->
+  <div class="card">
+    <h1>Settings</h1>
+    <p class="subtitle">Configure your AI Daily Briefing</p>
+
+    <p class="section-title">Claude API</p>
+
+    <div class="field">
+      <label for="api-key">API Key</label>
+      <input type="password" id="api-key" placeholder="sk-ant-api03-…" autocomplete="off" spellcheck="false" />
+      <p class="hint">
+        Get your key at <a href="#" class="ext-link" data-url="https://console.anthropic.com/settings/keys">console.anthropic.com</a>.
+        Stored locally in your browser — never shared.
+      </p>
+    </div>
+
+    <div class="field">
+      <label for="model-select">Model</label>
+      <select id="model-select">
+        <option value="claude-opus-4-6">Claude Opus 4.6 (most capable, ~$0.02/briefing)</option>
+        <option value="claude-sonnet-4-6">Claude Sonnet 4.6 (fast &amp; cost-efficient, ~$0.01/briefing)</option>
+        <option value="claude-haiku-4-5">Claude Haiku 4.5 (fastest, ~$0.003/briefing)</option>
+      </select>
+      <p class="hint">Cost estimates are approximate and depend on how many articles are fetched.</p>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-save" id="save-btn">Save Settings</button>
+      <button class="btn-refresh" id="refresh-btn">Refresh Now</button>
+    </div>
+    <div class="status-msg" id="status-msg"></div>
+  </div>
+
+  <!-- Current Status Card -->
+  <div class="card">
+    <p class="section-title">Current Status</p>
+    <div class="current-status">
+      <span class="status-dot" id="status-dot"></span>
+      <span id="status-text">Loading…</span>
+    </div>
+    <p class="hint" id="last-update-text"></p>
+  </div>
+
+  <!-- Sources Card -->
+  <div class="card">
+    <p class="section-title">News Sources</p>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px">
+      <span style="font-size:13px;color:#7c8699">📡 TechCrunch AI</span>
+      <span style="font-size:13px;color:#7c8699">📡 VentureBeat AI</span>
+      <span style="font-size:13px;color:#7c8699">📡 The Verge AI</span>
+      <span style="font-size:13px;color:#7c8699">📡 Wired AI</span>
+      <span style="font-size:13px;color:#7c8699">📡 Ars Technica</span>
+      <span style="font-size:13px;color:#7c8699">📡 The Next Web</span>
+    </div>
+    <p class="hint" style="margin-top:12px">Refreshes automatically every 6 hours.</p>
+  </div>
+
+</div>
+<script src="settings.js"></script>
+</body>
+</html>
