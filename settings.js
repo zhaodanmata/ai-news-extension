@@ -56,8 +56,8 @@ document.getElementById('save-btn').addEventListener('click', async () => {
     showMsg('Please enter your API key.', 'error');
     return;
   }
-  if (!apiKey.startsWith('sk-ant-')) {
-    showMsg('API key should start with sk-ant-…', 'error');
+  if (!apiKey.startsWith('AIza')) {
+    showMsg('Gemini API key should start with AIza…', 'error');
     return;
   }
 

@@ -11,7 +11,7 @@
     "https://www.wired.com/*",
     "https://feeds.arstechnica.com/*",
     "https://thenextweb.com/*",
-    "https://api.anthropic.com/*"
+    "https://generativelanguage.googleapis.com/*"
   ],
   "background": {
     "service_worker": "background.js"

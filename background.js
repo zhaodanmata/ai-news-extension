@@ -91,7 +91,7 @@ async function fetchFeed(feed) {
 
 // ─── Claude API ──────────────────────────────────────────────────────────────
 
-async function callClaude(apiKey, model, articles) {
+async function callGemini(apiKey, model, articles) {
   const today = new Date().toLocaleDateString('en-US', {
     weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
   });
@@ -167,20 +167,17 @@ Categorization rules:
 - "otherNews": 3–8 items. Everything else noteworthy.
 - Only include items that appear in the provided articles. Use exact URLs. Skip items with no URL.`;
 
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-api-key': apiKey,
-      'anthropic-version': '2023-06-01',
-      'anthropic-dangerous-direct-browser-access': 'true'
-    },
-    body: JSON.stringify({
-      model,
-      max_tokens: 4096,
-      messages: [{ role: 'user', content: prompt }]
-    })
-  });
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.3, maxOutputTokens: 4096 }
+      })
+    }
+  );
 
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
@@ -188,7 +185,7 @@ Categorization rules:
   }
 
   const data = await res.json();
-  const text = data.content?.[0]?.text || '';
+  const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
 
   // Extract JSON (Claude may wrap in ```json blocks)
   const jsonMatch = text.match(/\{[\s\S]*\}/);
@@ -227,7 +224,7 @@ async function fetchAndProcess() {
 
     await chrome.storage.local.set({ status: 'analyzing' });
 
-    const report = await callClaude(apiKey, model, articles);
+    const report = await callGemini(apiKey, model, articles);
 
     await chrome.storage.local.set({
       status: 'ready',
