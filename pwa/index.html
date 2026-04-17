@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AI Daily Briefing</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#090a0f" />
+
+  <!-- iOS PWA -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AI Briefing" />
+  <link rel="apple-touch-icon" href="../icons/icon128.png" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ── Header ── -->
+  <header class="header">
+    <div class="header-left">
+      <span class="logo">⚡</span>
+      <span class="logo-text">AI Daily Briefing</span>
+    </div>
+    <div class="header-center" id="header-date"></div>
+    <div class="header-right">
+      <span class="last-update" id="last-update"></span>
+      <button class="refresh-btn" id="refresh-btn" title="Refresh now">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/>
+          <path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/>
+        </svg>
+        Refresh
+      </button>
+      <button class="settings-btn" id="settings-btn" title="Settings">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ── Main Content ── -->
+  <main class="main" id="main">
+
+    <!-- Setup State -->
+    <div class="state-panel" id="state-setup" style="display:none">
+      <div class="state-icon">🔑</div>
+      <h2 class="state-title">Add your Gemini API key to get started</h2>
+      <p class="state-desc">AI Daily Briefing uses the Gemini API to analyze and summarize AI news from across the web into a daily digest.</p>
+      <button class="cta-btn" id="setup-btn">Configure API Key</button>
+      <p class="state-hint">Your key is stored locally on your device — never shared.</p>
+    </div>
+
+    <!-- Loading State -->
+    <div class="state-panel" id="state-loading" style="display:none">
+      <div class="pulse-ring">
+        <div class="pulse-dot"></div>
+      </div>
+      <h2 class="state-title" id="loading-title">Fetching AI news…</h2>
+      <p class="state-desc" id="loading-desc">Scanning TechCrunch, VentureBeat, The Verge, and more</p>
+    </div>
+
+    <!-- Error State -->
+    <div class="state-panel" id="state-error" style="display:none">
+      <div class="state-icon">⚠️</div>
+      <h2 class="state-title">Something went wrong</h2>
+      <p class="state-desc error-msg" id="error-msg"></p>
+      <button class="cta-btn" id="retry-btn">Try Again</button>
+    </div>
+
+    <!-- Ready State -->
+    <div id="state-ready" style="display:none">
+
+      <!-- Hero -->
+      <div class="hero">
+        <p class="hero-label">TODAY'S LEAD</p>
+        <h1 class="hero-headline" id="hero-headline"></h1>
+        <p class="hero-summary" id="hero-summary"></p>
+      </div>
+
+      <!-- Top Grid: Must Try + Watch Out -->
+      <div class="top-grid">
+
+        <!-- Must Try -->
+        <section class="section section--green">
+          <div class="section-header">
+            <span class="section-icon">✅</span>
+            <h2 class="section-title">Must Try</h2>
+            <span class="section-badge">Try these now</span>
+          </div>
+          <div class="card-list" id="must-try-list"></div>
+        </section>
+
+        <!-- Watch Out -->
+        <section class="section section--red">
+          <div class="section-header">
+            <span class="section-icon">⚠️</span>
+            <h2 class="section-title">Watch Out</h2>
+            <span class="section-badge">Be aware</span>
+          </div>
+          <div class="card-list" id="watch-out-list"></div>
+        </section>
+
+      </div>
+
+      <!-- New Models -->
+      <section class="section section--blue" id="new-models-section">
+        <div class="section-header">
+          <span class="section-icon">🤖</span>
+          <h2 class="section-title">New Model Releases</h2>
+          <span class="section-badge">Latest AI models</span>
+        </div>
+        <div class="model-grid" id="new-models-list"></div>
+      </section>
+
+      <!-- Industry Adoption -->
+      <section class="section section--purple" id="industry-section">
+        <div class="section-header">
+          <span class="section-icon">🏢</span>
+          <h2 class="section-title">Industry Adoption</h2>
+          <span class="section-badge">AI in the world</span>
+        </div>
+        <div class="card-list card-list--horizontal" id="industry-list"></div>
+      </section>
+
+      <!-- Other News -->
+      <section class="section section--dim" id="other-section">
+        <div class="section-header">
+          <span class="section-icon">📰</span>
+          <h2 class="section-title">More AI News</h2>
+        </div>
+        <div class="news-list" id="other-list"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
